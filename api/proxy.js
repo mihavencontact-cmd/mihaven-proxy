@@ -1,4 +1,3 @@
-// api/proxy.js
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -9,12 +8,16 @@ export default async function handler(req, res) {
   const path = req.query.path || '';
   const url = `https://api.hostaway.com/v1${path}`;
 
-  const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  const headers = {};
   if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
 
-  const options = { method: req.method, headers };
-  if (req.method === 'POST' && req.body) {
-    const params = new URLSearchParams(req.body);
+  let options = { method: req.method, headers };
+
+  if (req.method === 'POST') {
+    const body = req.body;
+    const params = new URLSearchParams();
+    Object.keys(body).forEach(k => params.append(k, body[k]));
+    headers['Content-Type'] = 'application/x-www-form-urlencoded';
     options.body = params.toString();
   }
 
